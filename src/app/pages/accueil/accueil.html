@@ -1,0 +1,94 @@
+<section class="hero">
+  <h1>Quels concours après mon bac ?</h1>
+  <p>
+    Choisis ta série pour voir les concours d'entrée en 1re année auxquels tu peux te présenter,
+    avec les dates, les conditions et le lien vers le texte officiel.
+  </p>
+</section>
+
+<form class="filtres" (submit)="$event.preventDefault()">
+  <label>
+    Ma série
+    <select (change)="maj('serie', $any($event.target).value)">
+      <option value="">Toutes les séries</option>
+      <optgroup label="Baccalauréat">
+        @for (s of seriesFrancophones; track s.code) {
+          <option [value]="s.code" [selected]="s.code === serie()">
+            {{ s.code }} : {{ s.libelle }}
+          </option>
+        }
+      </optgroup>
+      <optgroup label="GCE Advanced Level">
+        @for (s of seriesAnglophones; track s.code) {
+          <option [value]="s.code" [selected]="s.code === serie()">{{ s.libelle }}</option>
+        }
+      </optgroup>
+    </select>
+  </label>
+
+  <label>
+    Domaine
+    <select (change)="maj('domaine', $any($event.target).value)">
+      <option value="">Tous les domaines</option>
+      @for (d of domaines; track d[0]) {
+        <option [value]="d[0]" [selected]="d[0] === domaine()">{{ d[1] }}</option>
+      }
+    </select>
+  </label>
+
+  <label>
+    Région
+    <select (change)="maj('region', $any($event.target).value)">
+      <option value="">Toutes les régions</option>
+      @for (r of regions; track r) {
+        <option [value]="r" [selected]="r === region()">{{ r }}</option>
+      }
+    </select>
+  </label>
+
+  <label class="case">
+    <input
+      type="checkbox"
+      [checked]="tous() === '1'"
+      (change)="maj('tous', $any($event.target).checked ? '1' : null)"
+    />
+    Afficher aussi les sessions terminées
+  </label>
+</form>
+
+<section aria-live="polite">
+  <h2>
+    @if (serieChoisie(); as s) {
+      Concours accessibles avec la série {{ s.code }} ({{ resultat().accessibles.length }})
+    } @else {
+      Concours ({{ resultat().accessibles.length }})
+    }
+  </h2>
+
+  @for (c of resultat().accessibles; track c.slug) {
+    <app-concours-card [concours]="c" />
+  } @empty {
+    <p class="vide">
+      Aucun concours actif ne correspond pour l'instant.
+      @if (tous() !== '1') {
+        <button type="button" class="lien" (click)="maj('tous', '1')">
+          Voir les sessions terminées
+        </button>
+        pour savoir à quoi t'attendre l'an prochain.
+      }
+    </p>
+  }
+</section>
+
+@if (resultat().aVerifier.length) {
+  <section>
+    <h2>Séries admises à vérifier ({{ resultat().aVerifier.length }})</h2>
+    <p class="aide">
+      Nous n'avons pas encore pu lire les séries admises pour ces concours. Consulte le texte
+      officiel avant de t'inscrire.
+    </p>
+    @for (c of resultat().aVerifier; track c.slug) {
+      <app-concours-card [concours]="c" />
+    }
+  </section>
+}

@@ -1,0 +1,16 @@
+<header class="entete">
+  <a routerLink="/" class="logo">Concours<span>CM</span></a>
+  <nav>
+    <a routerLink="/" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: true }"
+      >Concours</a
+    >
+    <a routerLink="/calendrier" routerLinkActive="actif">Calendrier</a>
+    <a routerLink="/a-propos" routerLinkActive="actif">À propos</a>
+  </nav>
+</header>
+<main>
+  <router-outlet />
+</main>
+<footer class="pied">
+  <p>Informations tirées des textes du MINESUP. Seul le texte officiel fait foi.</p>
+</footer>

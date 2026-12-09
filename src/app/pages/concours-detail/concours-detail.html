@@ -1,0 +1,171 @@
+@if (c(); as c) {
+  <article class="fiche">
+    <p class="fil"><a routerLink="/">Concours</a> › {{ etablissement()?.sigle }}</p>
+    <h1>{{ c.nom }}</h1>
+    <p class="meta">
+      <a [routerLink]="['/etablissements', c.etablissementId]">{{ etablissement()?.nom }}</a>
+      · {{ etablissement()?.ville }} · session {{ c.session }}
+    </p>
+    <p>
+      <span class="badge" [attr.data-statut]="statut()">{{ libStatut[statut()] }}</span>
+      <span class="badge badge-fiabilite" [attr.data-fiabilite]="c.fiabilite">{{
+        libFiabilite[c.fiabilite]
+      }}</span>
+      @for (d of c.domaines; track d) {
+        <span class="badge badge-neutre">{{ libDomaine[d] }}</span>
+      }
+    </p>
+
+    @if (c.remarques?.length) {
+      <aside class="remarques">
+        @for (r of c.remarques; track $index) {
+          <p>{{ r }}</p>
+        }
+      </aside>
+    }
+
+    <section>
+      <h2>Qui peut se présenter ?</h2>
+      @if (c.seriesAConfirmer) {
+        <p>{{ NON_PRECISE }}</p>
+      } @else {
+        <ul class="puces-series">
+          @for (s of series(); track s.code) {
+            <li title="{{ s.libelle }}">{{ s.code.startsWith('GCE') ? s.libelle : s.code }}</li>
+          }
+        </ul>
+      }
+      @for (cond of c.conditions; track $index) {
+        <p>{{ cond }}</p>
+      }
+    </section>
+
+    <section>
+      <h2>Dates clés</h2>
+      <dl class="grille">
+        <div>
+          <dt>Ouverture / publication</dt>
+          <dd>{{ c.dates.ouverture ? (c.dates.ouverture | date: 'd MMMM y') : NON_PRECISE }}</dd>
+        </div>
+        <div>
+          <dt>Date limite de dépôt</dt>
+          <dd>{{ c.dates.cloture ? (c.dates.cloture | date: 'd MMMM y') : NON_PRECISE }}</dd>
+        </div>
+        <div>
+          <dt>{{ c.modeSelection === 'dossier' ? 'Sélection' : 'Épreuves' }}</dt>
+          <dd>
+            @if (c.dates.epreuves) {
+              {{ c.dates.epreuves | date: 'd MMMM y' }}
+              @if (c.dates.epreuvesFin) {
+                au {{ c.dates.epreuvesFin | date: 'd MMMM y' }}
+              }
+            } @else {
+              {{ NON_PRECISE }}
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Résultats</dt>
+          <dd>{{ c.dates.resultats ? (c.dates.resultats | date: 'd MMMM y') : NON_PRECISE }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section>
+      <h2>Sélection et places</h2>
+      <dl class="grille">
+        <div>
+          <dt>Mode de sélection</dt>
+          <dd>{{ libMode[c.modeSelection] }}</dd>
+        </div>
+        <div>
+          <dt>Places</dt>
+          <dd>{{ c.placesTotal ?? NON_PRECISE }}</dd>
+        </div>
+        <div>
+          <dt>Frais de concours</dt>
+          <dd>{{ c.fraisFcfa ? (c.fraisFcfa | number: '1.0-0') + ' FCFA' : NON_PRECISE }}</dd>
+        </div>
+        <div>
+          <dt>Centres d'examen</dt>
+          <dd>{{ c.centres.length ? c.centres.join(', ') : NON_PRECISE }}</dd>
+        </div>
+      </dl>
+      @if (c.filieres.length) {
+        <h3>Filières</h3>
+        <ul>
+          @for (f of c.filieres; track f.nom) {
+            <li>
+              {{ f.nom }}
+              @if (f.places) {
+                : {{ f.places }} places
+              }
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    @if (c.epreuves.length) {
+      <section>
+        <h2>Épreuves</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Épreuve</th>
+              <th>Coef.</th>
+              <th>Durée</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (e of c.epreuves; track $index) {
+              <tr>
+                <td>{{ e.matiere }}</td>
+                <td>{{ e.coefficient ?? '' }}</td>
+                <td>{{ e.duree ?? '' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+
+    <section>
+      <h2>Pièces à fournir</h2>
+      @if (c.pieces.length) {
+        <ol>
+          @for (p of c.pieces; track $index) {
+            <li>{{ p }}</li>
+          }
+        </ol>
+      } @else {
+        <p>{{ NON_PRECISE }}</p>
+      }
+    </section>
+
+    <section class="sources">
+      <h2>Sources</h2>
+      @if (c.referenceTexte) {
+        <p>Texte de référence : {{ c.referenceTexte }}</p>
+      }
+      <ul>
+        @for (s of c.sources; track s.url) {
+          <li>
+            <a [href]="s.url" target="_blank" rel="noopener">{{ s.libelle }}</a>
+            <span class="type-source">{{
+              s.type === 'officielle' ? 'officielle' : 'secondaire'
+            }}</span>
+          </li>
+        }
+      </ul>
+      <p class="aide">
+        Informations vérifiées le {{ c.derniereVerification | date: 'd MMMM y' }}. Seul le texte
+        officiel fait foi.
+      </p>
+      <p><a routerLink="/a-propos" fragment="signaler">Signaler une erreur sur cette fiche</a></p>
+    </section>
+  </article>
+} @else {
+  <h1>Concours introuvable</h1>
+  <p><a routerLink="/">Retour à la liste des concours</a></p>
+}
